@@ -19,7 +19,7 @@ export function useAnimatedNumber(target: number, duration = 650, from?: number)
     const t0 = performance.now()
     let raf = 0
     const step = (now: number) => {
-      const t = Math.min(1, (now - t0) / duration)
+      const t = Math.min(1, Math.max(0, (now - t0) / duration))
       cur.current = start + (target - start) * easeOut(t)
       setValue(t === 1 ? target : cur.current)
       if (t < 1) raf = requestAnimationFrame(step)
@@ -37,7 +37,7 @@ export function useProgress(key: unknown, duration = 900): number {
     const t0 = performance.now()
     let raf = 0
     const step = (now: number) => {
-      const t = Math.min(1, (now - t0) / duration)
+      const t = Math.min(1, Math.max(0, (now - t0) / duration))
       setP(easeOut(t))
       if (t < 1) raf = requestAnimationFrame(step)
     }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icona Gruzzolo: ciambella a tre spicchi come il grafico della Panoramica.
+     Viewport 108x108 = area dell'icona adattiva; il disegno resta nel cerchio sicuro di 66dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M56.09,34.11 A20,20 0 1,1 45.87,72.27"
+        android:strokeWidth="10"
+        android:strokeColor="#7FD8BE" />
+    <path
+        android:pathData="M42.24,70.18 A20,20 0 0,1 35.73,45.87"
+        android:strokeWidth="10"
+        android:strokeColor="#FFFFFF" />
+    <path
+        android:pathData="M37.82,42.24 A20,20 0 0,1 51.91,34.11"
+        android:strokeWidth="10"
+        android:strokeColor="#FFB224" />
+</vector>

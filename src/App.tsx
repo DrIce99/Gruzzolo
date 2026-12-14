@@ -60,6 +60,7 @@ function Root() {
             )}
             {d.id === 'list' && (
               <TransactionsScreen onOpenFilters={openFilters} onEdit={(r) => setEditor({ type: 'EXPENSE', existing: r })}
+                onEditTransfer={(t) => setEditor({ type: 'TRANSFER', transfer: t })}
                 onAdd={() => setEditor({ type: 'EXPENSE' })} />
             )}
             {d.id === 'stats' && <StatsScreen onOpenFilters={openFilters} />}
@@ -98,6 +99,8 @@ function Root() {
         onClose={() => setEditor(null)}
         onSave={(d) => { s.saveMovement(d); setEditor(null) }}
         onDelete={(r) => { s.deleteMovement(r); setEditor(null) }}
+        onSaveTransfer={(d) => { s.saveTransfer(d); setEditor(null) }}
+        onDeleteTransfer={(t) => { s.deleteTransfer(t); setEditor(null) }}
       />
       {s.importPreview && <ImportDialog p={s.importPreview} onConfirm={s.confirmImport} onDismiss={s.cancelImport} />}
       <Snackbar />

@@ -1,5 +1,5 @@
 import { db } from './db'
-import { type Account, type Category, type Movement, type TxRow, type TxType, typeOf } from './model'
+import { type Account, type Category, type Movement, type Transfer, type TxRow, type TxType, newAccount, typeOf } from './model'
 import { PALETTE, iconFor } from './categoryStyle'
 import { type CsvRow, write as writeCsv } from '../csv/monefy'
 
@@ -44,17 +44,50 @@ export async function ensureDefaults() {
         name, type, color: PALETTE[i % PALETTE.length], icon: iconFor(name), sortOrder: i,
       })))
     }
-    if ((await db.accounts.count()) === 0) await db.accounts.add({ name: 'Contanti', currency: 'EUR' })
+    if ((await db.accounts.count()) === 0) await db.accounts.add(newAccount('Contanti'))
   })
 }
 
 export async function defaultAccountId(): Promise<number> {
   const first = await db.accounts.orderBy('id').first()
-  return first?.id ?? (await db.accounts.add({ name: 'Contanti', currency: 'EUR' }))!
+  return first?.id ?? (await db.accounts.add(newAccount('Contanti')))!
 }
 
 export const saveMovement = (m: Movement) => db.movements.put(m)
 export const deleteMovement = (id: number) => db.movements.delete(id)
+
+export const saveTransfer = (t: Transfer) => db.transfers.put(t)
+export const deleteTransfer = (id: number) => db.transfers.delete(id)
+
+export async function saveAccount(a: Account) {
+  if (!a.id) {
+    const { id: _ignored, ...rest } = a
+    await db.accounts.add(rest)
+  } else await db.accounts.put(a)
+}
+
+/**
+ * Sposta movimenti e trasferimenti su `moveTo` (se dato) e poi elimina il portafoglio.
+ * I trasferimenti che diventerebbero "da X a X" vengono eliminati.
+ * Ritorna false se restano dati collegati o se è l'ultimo portafoglio.
+ */
+export function deleteAccount(id: number, moveTo: number | null): Promise<boolean> {
+  return db.transaction('rw', db.accounts, db.movements, db.transfers, async () => {
+    if ((await db.accounts.count()) <= 1) return false
+    if (moveTo != null && moveTo !== id) {
+      await db.movements.where('accountId').equals(id).modify({ accountId: moveTo })
+      await db.transfers.where('fromAccountId').equals(id).modify({ fromAccountId: moveTo })
+      await db.transfers.where('toAccountId').equals(id).modify({ toAccountId: moveTo })
+      await db.transfers.filter((t) => t.fromAccountId === t.toAccountId).delete()
+    }
+    const left = (await db.movements.where('accountId').equals(id).count()) +
+      (await db.transfers.where('fromAccountId').equals(id).count()) +
+      (await db.transfers.where('toAccountId').equals(id).count())
+    if (left > 0) return false
+    await db.accounts.delete(id)
+    return true
+  })
+}
 
 async function maxSortOrder(): Promise<number> {
   const last = await db.categories.orderBy('sortOrder').last()
@@ -147,7 +180,7 @@ export async function importRows(rows: CsvRow[], skipDuplicates: boolean): Promi
       const accName = r.account.trim() || 'Contanti'
       let acc = accs.get(accName.toLowerCase())
       if (!acc) {
-        const a: Account = { name: accName, currency: r.currency }
+        const a: Account = newAccount(accName, r.currency)
         a.id = await db.accounts.add(a)
         accs.set(accName.toLowerCase(), a)
         acc = a

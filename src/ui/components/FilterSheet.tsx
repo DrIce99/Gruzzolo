@@ -54,11 +54,12 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
 
           {s.accounts.length > 1 && (
             <>
-              <SectionLabel>Conti</SectionLabel>
+              <SectionLabel>Portafogli</SectionLabel>
               <div className="flow">
                 {s.accounts.map((a) => (
                   <Chip key={a.id} selected={f.accountIds.includes(a.id!)}
-                    onClick={() => up((o) => ({ ...o, accountIds: toggle(o.accountIds, a.id!) }))}>
+                    onClick={() => up((o) => ({ ...o, accountIds: toggle(o.accountIds, a.id!) }))}
+                    leading={<CategoryIcon icon={a.icon} color={a.color} size={20} />}>
                     {a.name}
                   </Chip>
                 ))}

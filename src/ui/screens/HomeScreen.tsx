@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, EllipsisVertical, Minus, Plus, Upload } from 'lucide-react'
-import type { TxType } from '../../data/model'
+import { ArrowLeftRight, Download, EllipsisVertical, Minus, Plus, Upload } from 'lucide-react'
 import { useStore } from '../store'
 import { Fmt } from '../fmt'
 import { CategoryIcon } from '../icons'
 import { AnimatedMoney, EmptyHint, PeriodBar, ScreenScaffold, Segmented, SliceRow } from '../components/common'
 import { DonutChart, EXPENSE, INCOME } from '../components/charts'
+import { WalletStrip } from './Accounts'
+import type { EditorMode } from './Editors'
 
 export function HomeScreen({ onOpenFilters, onAdd, onImport }: {
-  onOpenFilters: () => void; onAdd: (t: TxType) => void; onImport: () => void
+  onOpenFilters: () => void; onAdd: (t: EditorMode) => void; onImport: () => void
 }) {
   const s = useStore()
   const [showIncome, setShowIncome] = useState(() => sessionStorage.getItem('home.income') === '1')
@@ -36,6 +37,7 @@ export function HomeScreen({ onOpenFilters, onAdd, onImport }: {
     >
       <PeriodBar filters={s.filters} onShift={s.shift} onOpenFilters={onOpenFilters} />
       <BalanceCard />
+      <WalletStrip />
       <Segmented className="mx16 my8" options={['Uscite', 'Entrate']} selected={showIncome ? 1 : 0}
         onSelect={(i) => { setShowIncome(i === 1); setSelected(null) }} />
 
@@ -61,6 +63,11 @@ export function HomeScreen({ onOpenFilters, onAdd, onImport }: {
       <div className="row gap12 p16">
         <button className="quick-add" style={{ color: INCOME }} onClick={() => onAdd('INCOME')}><Plus /> Entrata</button>
         <button className="quick-add" style={{ color: EXPENSE }} onClick={() => onAdd('EXPENSE')}><Minus /> Uscita</button>
+        {s.accounts.length > 1 && (
+          <button className="quick-add" style={{ color: 'var(--primary)' }} onClick={() => onAdd('TRANSFER')} aria-label="Trasferimento">
+            <ArrowLeftRight /> Sposta
+          </button>
+        )}
       </div>
 
       {slices.length === 0 && !s.loading && (

@@ -17,6 +17,27 @@ export interface Account {
   id?: number
   name: string
   currency: string
+  /** saldo di partenza in centesimi (può essere negativo, es. carta di credito) */
+  initialCents: number
+  color: string
+  icon: string
+}
+
+export const DEFAULT_ACCOUNT_COLOR = '#46A758'
+
+export const newAccount = (name: string, currency = 'EUR'): Account => ({
+  name, currency: currency || 'EUR', initialCents: 0, color: DEFAULT_ACCOUNT_COLOR, icon: 'wallet',
+})
+
+/** Spostamento di denaro tra due portafogli: non è né entrata né uscita. */
+export interface Transfer {
+  id?: number
+  date: IsoDate
+  /** sempre positivo */
+  amountCents: number
+  fromAccountId: number
+  toAccountId: number
+  note: string
 }
 
 export interface Movement {

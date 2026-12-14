@@ -7,7 +7,7 @@ export const PALETTE: string[] = [
 export const ICON_KEYS = [
   'cart', 'restaurant', 'car', 'moto', 'bus', 'home', 'bolt', 'health', 'spa', 'sport',
   'game', 'gift', 'shirt', 'pets', 'school', 'flight', 'phone', 'music', 'work', 'savings',
-  'wallet', 'bank', 'star',
+  'wallet', 'bank', 'card', 'star',
 ] as const
 
 /** Indovina un'icona dal nome della categoria. */
