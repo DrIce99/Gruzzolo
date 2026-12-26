@@ -27,6 +27,8 @@ interface Store extends Stats {
   filters: Filters
   categories: Category[]
   accounts: Account[]
+  /** tutti i movimenti, senza filtri, dal più recente */
+  allRows: TxRow[]
   importPreview: ImportPreview | null
   message: UiMessage | null
   updateFilters: (f: (old: Filters) => Filters) => void
@@ -100,6 +102,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     filters,
     categories: sortedCats,
     accounts: accounts ?? (EMPTY as Account[]),
+    allRows: all,
     importPreview,
     message,
     updateFilters: (f) => setFilters(f),

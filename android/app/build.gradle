@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.example.gruzzolo"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,6 +22,14 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+signingConfigs {
+    debug {
+        // stessa firma su tutti i PC; il file resta fuori dalla repo
+        def ks = new File(System.getProperty('user.home'), '.android/gruzzolo.keystore')
+        if (ks.exists()) storeFile ks
+    }
+}
+
     buildTypes {
         release {
             minifyEnabled true

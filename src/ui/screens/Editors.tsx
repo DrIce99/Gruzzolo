@@ -6,6 +6,7 @@ import { Fmt } from '../fmt'
 import { today } from '../../logic/dates'
 import { CategoryIcon } from '../icons'
 import { BottomSheet, Chip, Dialog, Segmented, SectionLabel } from '../components/common'
+import { NoteField } from '../components/NoteField'
 import { EXPENSE, INCOME } from '../components/charts'
 import type { TransferRow } from '../../logic/compute'
 
@@ -153,9 +154,11 @@ function EditorBody({ req, onSave, onDelete, onSaveTransfer, onDeleteTransfer }:
         </button>
       </div>
 
-      <label className="field labeled"><span>Nota</span>
-        <input value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
+      {isTransfer ? (
+        <label className="field labeled"><span>Nota</span>
+          <input value={note} onChange={(e) => setNote(e.target.value)} />
+        </label>
+      ) : <NoteField value={note} onChange={setNote} type={mode} categoryId={categoryId} />}
 
       <div className="row center">
         {ex && <button className="text-btn danger" onClick={() => onDelete(ex)}>Elimina</button>}
